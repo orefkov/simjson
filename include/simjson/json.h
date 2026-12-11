@@ -96,7 +96,7 @@ concept JsonType = std::is_integral_v<std::remove_cvref_t<T>> ||
     std::is_constructible_v<sstring<K>, T>;
 
 template<typename T, typename K>
-concept JsonKeyType = std::convertible_to<T, simple_str<K>> ||
+concept JsonKeyType = StrType<T, K> || std::convertible_to<T, simple_str<K>> ||
     std::same_as<std::remove_cvref_t<T>, KeyType<K>>;
 
 template<typename T, typename K>

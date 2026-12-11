@@ -335,7 +335,9 @@ SIMJSON_API typename JsonValueTempl<K>::strType JsonValueTempl<K>::to_text() con
     case Null:
         return uni_string(K, "null");
     case Boolean:
-        return val_.boolean ? uni_string(K, "true") :  uni_string(K, "false");
+        if (val_.boolean)
+            return uni_string(K, "true");
+        return uni_string(K, "false");
     case Object:
         return uni_string(K, "[object Object]");
     case Array:
