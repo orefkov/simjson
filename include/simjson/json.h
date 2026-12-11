@@ -88,7 +88,7 @@ protected:
 namespace jt {
 
 template<typename K>
-using KeyType = StoreType<K, strhash<K>>;
+using KeyType = HashKey<K>;
 
 template<typename T, typename K>
 concept JsonType = std::is_integral_v<std::remove_cvref_t<T>> ||
@@ -96,7 +96,7 @@ concept JsonType = std::is_integral_v<std::remove_cvref_t<T>> ||
     std::is_constructible_v<sstring<K>, T>;
 
 template<typename T, typename K>
-concept JsonKeyType = std::convertible_to<T, str_src<K>> ||
+concept JsonKeyType = std::convertible_to<T, simple_str<K>> ||
     std::same_as<std::remove_cvref_t<T>, KeyType<K>>;
 
 template<typename T, typename K>
