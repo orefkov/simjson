@@ -6,7 +6,7 @@ include(FetchContent)
 
 project(
     simjson
-    VERSION 1.3.1
+    VERSION 1.3.2
     DESCRIPTION "Very simple json library"
     HOMEPAGE_URL "https://github.com/orefkov/simjson"
     LANGUAGES CXX
@@ -68,8 +68,8 @@ function(add_simstr)
         simstr
         GIT_REPOSITORY https://github.com/orefkov/simstr.git
         GIT_SHALLOW TRUE
-        GIT_TAG tags/rel2.2.0
-        FIND_PACKAGE_ARGS NAMES "simstr 2.2.0"
+        GIT_TAG tags/rel2.2.3
+        FIND_PACKAGE_ARGS NAMES "simstr 2.2.3"
     )
     FetchContent_MakeAvailable(simstr)
 endfunction()
