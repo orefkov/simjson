@@ -124,7 +124,7 @@ TEST(SimJson, CreateJsonArray) {
     JsonValue jsoni = {
         true,
         false,
-        Json::null,
+        JsonValue(Json::null),
         "test",
     };
 
@@ -203,7 +203,7 @@ TEST(SimJson, CreateJsonObjectArray) {
             "key1",
             12,
             false,
-            Json::null,
+            JsonValue(Json::null),
             1.25,
             true,
             {
@@ -292,6 +292,36 @@ TEST(SimJson, Clone) {
     EXPECT_NE(copy.as_object().get(), json.as_object().get());
 }
 
+// Регресс: сценарий каскада настроек core_as (Options::prepareModuleOptions):
+// распарсенный из файла объект с вложенными объектами клонируется, затем в
+// копию вливается ещё один объект; после этого store() обязан давать полный JSON.
+TEST(SimJson, MergeCascadeFromParsed) {
+    auto [global, gres, gl, gc] = JsonValue::parse(R"({"paths":{"logs":"C:/base/logs"},"log":{"level":"Debug"}})");
+    ASSERT_EQ(gres, JsonParseResult::Success);
+    auto [mod, mres, ml, mc] = JsonValue::parse(R"({"logs":"C:/mod/logs"})");
+    ASSERT_EQ(mres, JsonParseResult::Success);
+
+    lstringsa<0> s0;
+    global.store(s0);
+    JsonValue store = global.clone();
+    lstringsa<0> s1;
+    store.store(s1);
+    EXPECT_EQ(stringa{s1}, stringa{s0});
+
+    store.merge(mod);
+    lstringsa<0> s2;
+    store.store(s2);
+    EXPECT_EQ(store("paths"_h, "logs"_h).as_text(), "C:/base/logs");
+    EXPECT_EQ(store["logs"_h].as_text(), "C:/mod/logs");
+    EXPECT_EQ(store("log"_h, "level"_h).as_text(), "Debug");
+
+    store.merge(JsonValue{Json::emptyObject});
+    lstringsa<0> s3;
+    store.store(s3);
+    EXPECT_EQ(store("paths"_h, "logs"_h).as_text(), "C:/base/logs");
+    EXPECT_EQ(store["logs"_h].as_text(), "C:/mod/logs");
+}
+
 TEST(SimJson, ParseJsonString) {
     {
         auto [json, res, l, c] = JsonValue::parse("  true  ");
@@ -359,7 +389,7 @@ TEST(SimJson, JsonStoreString) {
         {"p1", 1},
         {"p3"_h, true},
         {"p2"_h, 2},
-        {"p4"_h, {1, 2, false, Json::null, "test\ntest\x01", Json::emptyObject, Json::emptyArray}}
+        {"p4"_h, {1, 2, false, JsonValue(Json::null), "test\ntest\x01", JsonValue(Json::emptyObject), JsonValue(Json::emptyArray)}}
     };
     EXPECT_EQ(stringa{json.store(false, true)}, R"({"p1":1,"p2":2,"p3":true,"p4":[1,2,false,null,"test\ntest\u0001",{},[]]})");
     EXPECT_EQ(stringa{json.store(true, true)}, R"({
@@ -383,7 +413,7 @@ TEST(SimJson, JsonStoreString16) {
         {u"p1", 1},
         {u"p3"_h, true},
         {u"p2"_h, 2},
-        {u"p4"_h, {1, 2, false, Json::null, u"test\ntest\x01", Json::emptyObject, Json::emptyArray}}
+        {u"p4"_h, {1, 2, false, JsonValueU(Json::null), u"test\ntest\x01", JsonValueU(Json::emptyObject), JsonValueU(Json::emptyArray)}}
     };
     EXPECT_EQ(stringu{json.store(false, true)}, uR"({"p1":1,"p2":2,"p3":true,"p4":[1,2,false,null,"test\ntest\u0001",{},[]]})");
     EXPECT_EQ(stringu{json.store(true, true)}, uR"({
@@ -407,7 +437,7 @@ TEST(SimJson, JsonStoreString32) {
         {U"p1", 1},
         {U"p3"_h, true},
         {U"p2"_h, 2},
-        {U"p4"_h, {1, 2, false, Json::null, U"test\ntest\x01", Json::emptyObject, Json::emptyArray}}
+        {U"p4"_h, {1, 2, false, JsonValueUU(Json::null), U"test\ntest\x01", JsonValueUU(Json::emptyObject), JsonValueUU(Json::emptyArray)}}
     };
     EXPECT_EQ(stringuu{json.store(false, true)}, UR"({"p1":1,"p2":2,"p3":true,"p4":[1,2,false,null,"test\ntest\u0001",{},[]]})");
     EXPECT_EQ(stringuu{json.store(true, true)}, UR"({
@@ -431,7 +461,7 @@ TEST(SimJson, JsonStoreStringW) {
         {L"p1", 1},
         {L"p3"_h, true},
         {L"p2"_h, 2},
-        {L"p4"_h, {1, 2, false, Json::null, L"test\ntest\x01", Json::emptyObject, Json::emptyArray}}
+        {L"p4"_h, {1, 2, false, JsonValueW(Json::null), L"test\ntest\x01", JsonValueW(Json::emptyObject), JsonValueW(Json::emptyArray)}}
     };
     EXPECT_EQ(stringw{json.store(false, true)}, LR"({"p1":1,"p2":2,"p3":true,"p4":[1,2,false,null,"test\ntest\u0001",{},[]]})");
     EXPECT_EQ(stringw{json.store(true, true)}, LR"({

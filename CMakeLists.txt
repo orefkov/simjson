@@ -6,7 +6,7 @@ include(FetchContent)
 
 project(
     simjson
-    VERSION 1.3.2
+    VERSION 1.3.3
     DESCRIPTION "Very simple json library"
     HOMEPAGE_URL "https://github.com/orefkov/simjson"
     LANGUAGES CXX

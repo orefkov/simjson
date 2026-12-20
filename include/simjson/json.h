@@ -209,23 +209,40 @@ public:
     }
     /// @ru Конструктор для создания json::null.
     /// @en Constructor for creating json::null.
-    JsonValueTempl(const null_t&) : type_(Null) {}
-    /// @ru Конструктор для создания пустой строки.
-    /// @en Constructor for creating an empty string.
-    JsonValueTempl(const emptyString_t&) : type_(Text) { new (&val_.text) strType; }
-    /// @ru Конструктор для создания json::object.
-    /// @en Constructor for creating json::object.
-    JsonValueTempl(const emptyObject_t&) : type_(Object) {
+    // ВАЖНО: конструкторы от тегов ЯВНЫЕ (explicit). Без этого запись вида
+    // JsonValue v{Json::emptyObject} попадает в конструктор от std::initializer_list
+    // (правило [dcl.init.list]: он рассматривается первым, если элемент списка
+    // конвертируется в json_value) - вместо объекта получается Array с одним
+    // элементом. Это ломало каскад настроек в core_as (merge с таким "объектом"
+    // законно заменял всё содержимое на Array[{}]).
+    // Присвоение тегов (value = Json::emptyObject) осталось возможным через
+    // operator= ниже; в инициализаторах списков теги оборачивайте в JsonValue(...).
+    /// @ru Конструктор для создания json::null. Явный - см. комментарий выше.
+    /// @en Constructor for creating json::null. Explicit - see comment above.
+    explicit JsonValueTempl(const null_t&) : type_(Null) {}
+    /// @ru Конструктор для создания пустой строки. Явный - см. комментарий выше.
+    /// @en Constructor for creating an empty string. Explicit - see comment above.
+    explicit JsonValueTempl(const emptyString_t&) : type_(Text) { new (&val_.text) strType; }
+    /// @ru Конструктор для создания json::object. Явный - см. комментарий выше.
+    /// @en Constructor for creating json::object. Explicit - see comment above.
+    explicit JsonValueTempl(const emptyObject_t&) : type_(Object) {
         new (&val_.object) json_object(std::make_shared<obj_type>());
     }
-    /// @ru Конструктор для создания json::array.
-    /// @en Constructor for creating json::array.
-    JsonValueTempl(const emptyArray_t&) : type_(Array) {
+    /// @ru Конструктор для создания json::array. Явный - см. комментарий выше.
+    /// @en Constructor for creating json::array. Explicit - see comment above.
+    explicit JsonValueTempl(const emptyArray_t&) : type_(Array) {
         new (&val_.array) json_array(std::make_shared<arr_type>());
     }
     /// @ru Конструктор для создания дефолтного значения с типом type.
     /// @en Constructor for creating a default value with type type.
     SIMJSON_API JsonValueTempl(Type type);
+
+    /// @ru Присваивание тегом: value = Json::emptyObject и т.п.
+    /// @en Assignment from a tag: value = Json::emptyObject etc.
+    JsonValueTempl& operator=(const null_t& v) { return *this = json_value(v); }
+    JsonValueTempl& operator=(const emptyString_t& v) { return *this = json_value(v); }
+    JsonValueTempl& operator=(const emptyObject_t& v) { return *this = json_value(v); }
+    JsonValueTempl& operator=(const emptyArray_t& v) { return *this = json_value(v); }
 
     struct KeyInit : std::pair<const jt::KeyType<K>, json_value> {
         using base = std::pair<const jt::KeyType<K>, json_value>;
