@@ -1,9 +1,9 @@
 ﻿/*
  * (c) Проект "SimJson", Александр Орефков orefkov@gmail.com
- * ver. 1.0
+ * ver. 1.3.4
  * Классы для работы с JSON
  * (c) Project "SimJson", Aleksandr Orefkov orefkov@gmail.com
- * ver. 1.0
+ * ver. 1.3.4
  * Classes for working with JSON
  */
 
